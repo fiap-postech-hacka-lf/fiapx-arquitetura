@@ -12,7 +12,7 @@
 | 🟪 lilás | Política ("quando X, então Y") | Quando o upload conclui, enfileirar |
 | 🟨 amarelo | Agregado ou sistema que decide | Vídeo, Job de processamento |
 | 🟩 verde | Read model (o que o ator consulta) | Meus vídeos |
-| 🌸 rosa | Sistema externo | S3, Cognito, Gmail |
+| $\color{#faa2c1}\blacksquare$ rosa | Sistema externo | S3, Cognito, Gmail |
 | 🟥 vermelho | Hot spot (dúvida, risco ou conflito) | Vídeo longo |
 
 Os eventos marcados como *publicados* saem do serviço como mensagem; os *internos* ficam só no histórico ou nos logs do serviço que os gera. O catálogo das mensagens publicadas é definido na T1.11.
