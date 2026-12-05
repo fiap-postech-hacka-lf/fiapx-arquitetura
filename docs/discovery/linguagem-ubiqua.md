@@ -43,10 +43,11 @@
 | **Meus vídeos** | A lista paginada dos vídeos do usuário logado, do mais recente para o mais antigo | `GET /api/videos` | Vídeos | — |
 | **Detalhe do vídeo** | Os dados de um vídeo do usuário, com o código de erro e o histórico de status | `GET /api/videos/{id}` | Vídeos | — |
 
-Duas regras que ainda dependem de perguntas do discovery:
+Regras decididas no discovery (detalhe em [requisitos](requisitos.md#2-regras-de-produto)):
 
-- **Duração máxima** do arquivo original: QD-01 (T1.07).
-- **Limite de vídeos em andamento** por usuário: QD-08 (T1.07).
+- **Duração máxima** do arquivo original: **5 min** (RP03, QD-01). Acima disso, `DURACAO_EXCEDIDA`.
+- **Teto de resolução** dos frames: o lado menor fica em **no máximo 1080 px**, com a proporção mantida e sem ampliar vídeos menores (RP05, QD-01).
+- **Limite de vídeos em andamento** por usuário: **10** (RP09, QD-08). Acima disso, a API responde 409 `LIMITE_EM_ANDAMENTO`, e nenhum vídeo é criado.
 
 ## 2. Status do vídeo
 
@@ -69,7 +70,7 @@ A mensagem mostrada ao usuário para cada código é definida na T1.08.
 |---|---|---|
 | `VIDEO_INVALIDO` | O ffprobe ou o ffmpeg não conseguem ler o arquivo original (corrompido ou não é vídeo) | Permanente |
 | `FORMATO_NAO_SUPORTADO` | O conteúdo não é de um dos formatos aceitos, mesmo com a extensão certa | Permanente |
-| `DURACAO_EXCEDIDA` | A duração passa do máximo (QD-01) | Permanente |
+| `DURACAO_EXCEDIDA` | A duração passa de 5 min (RP03) | Permanente |
 | `SEM_FRAMES` | O ffmpeg terminou sem gerar nenhum frame | Permanente |
 | `TEMPO_ESGOTADO` | A reconciliação encerrou um vídeo que passou do prazo em `NA_FILA` ou `PROCESSANDO` | Tratado como transitório: o reprocessamento pode resolver |
 | `ERRO_INTERNO` | Falha de infraestrutura que esgotou as reentregas | Transitório |
