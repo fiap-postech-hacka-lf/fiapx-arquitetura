@@ -82,10 +82,12 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 |---|---|---|---|
 | CA07.1 | um vídeo em `FALHOU` na tentativa 1 | o dono pede o reprocessamento | recebe 202, o vídeo vai para `NA_FILA` na tentativa 2 e segue o fluxo normal |
 | CA07.2 | um vídeo que não está em `FALHOU` | o dono pede o reprocessamento | recebe 409 |
-| CA07.3 | um vídeo em `FALHOU` cujo arquivo original passou de 7 dias | o dono pede o reprocessamento | recebe 410 |
+| CA07.3 | um vídeo em `FALHOU` cujo arquivo original expira em menos de 3 h | o dono pede o reprocessamento | recebe 410 `ARQUIVO_EXPIRADO` |
 | CA07.4 | um resultado atrasado da tentativa 1 | ele chega com o vídeo já na tentativa 2 | é ignorado |
+| CA07.5 | um vídeo em `FALHOU` com `DURACAO_EXCEDIDA` ou `FORMATO_NAO_SUPORTADO` | o dono pede o reprocessamento | recebe 409 `REPROCESSAMENTO_NAO_PERMITIDO` (violação de regra) |
+| CA07.6 | um vídeo em `FALHOU` com `VIDEO_INVALIDO` | o dono pede o reprocessamento | recebe 202 (o Processador pode ter evoluído) |
 
-Se o reprocessamento de um erro permanente (`VIDEO_INVALIDO`, `DURACAO_EXCEDIDA`) é permitido ou bloqueado é decidido na T1.08 (hot spot HS-10).
+A regra completa está em [estados do vídeo](estados-do-video.md#51-códigos-de-erro) (HS-10).
 
 ## 2. Regras de produto
 
@@ -97,12 +99,12 @@ Se o reprocessamento de um erro permanente (`VIDEO_INVALIDO`, `DURACAO_EXCEDIDA`
 | RP04 | Taxa de extração e formato de saída | **1 fps, PNG**, fixos | Processador | Projeto base |
 | RP05 | **Teto de resolução dos frames** | **Lado menor ≤ 1080 px**, proporção mantida; vídeos menores não são ampliados | Processador (filtro `scale` do ffmpeg; o filtro exato é validado na T3.10) | **QD-01** |
 | RP06 | Retenção | **7 dias** para o arquivo original e o pacote de frames | Lifecycle do S3; a API responde 410 pela data `expiraEm`, sem consultar o objeto | Decisão #8 |
-| RP07 | Reprocessar após falha | **Sim**, pelo dono, só em `FALHOU` | API | Decisão #8 |
+| RP07 | Reprocessar após falha | **Sim**, pelo dono, só em `FALHOU`. Bloqueado para violação de regra (`FORMATO_NAO_SUPORTADO`, `DURACAO_EXCEDIDA`) e para original expirado | API | Decisão #8 · HS-10 |
 | RP08 | Excluir vídeo | **Não** | — | Decisão #8 |
 | RP09 | **Limite de vídeos em andamento por usuário** | **10** (`AGUARDANDO_UPLOAD`, `NA_FILA` ou `PROCESSANDO`); acima disso, 409 `LIMITE_EM_ANDAMENTO`. Configurável (`fiapx.videos.limite-em-andamento`) | API (Vídeos) | **QD-08** |
 | RP10 | **Throttling na borda** | `POST /api/videos`: **10 req/s, burst 50**. Demais rotas (padrão do stage): **50 req/s, burst 100**. Acima disso, 429 do API Gateway | API Gateway (por rota, vale para todos os usuários juntos) | **QD-08** |
 | RP11 | Validade das URLs pré-assinadas | **≤ 15 min** (upload e download) | API | RNF07 |
-| RP12 | Prazos da reconciliação | Upload: 1 h · processamento: 30 min (**provisório**) | Vídeos (job agendado) | QD-07, decidida na T1.08 |
+| RP12 | Prazos da reconciliação | Upload: **1 h** · `NA_FILA`: **2 h** · `PROCESSANDO`: **1 h**; job a cada 5 min; timeout do job: 10 min | Vídeos (job agendado) e Processador (timeout) | **QD-07** ([estados do vídeo](estados-do-video.md#2-prazos-e-tempos-qd-07)) |
 
 **Por que 5 min e teto de 1080p (QD-01):** sem limite, 500 MB podem ser 1 h de vídeo: 3.600 PNGs e um zip de mais de 10 GB, o que não cabe no disco do pod nem no tempo da demo. Um PNG de 1080p tem cerca de 3 MB, e o zip quase não o comprime. Com 5 min (300 frames) e o teto de 1080p, o pior caso fica em **≈ 0,9 GB de zip** e **≈ 2,3 GB de disco** no pod (original + PNGs + zip, sem precisar apagar os PNGs durante a compactação), dentro dos 4Gi de `ephemeral-storage` previstos na B4. Sem o teto, um vídeo 4K que cabe em 500 MB geraria cerca de 3,3 GB de zip. A RFC-H-01 (F3) confirma os números com a PoC.
 

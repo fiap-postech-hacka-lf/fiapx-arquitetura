@@ -32,7 +32,7 @@
 | **Fila de processamento** | A fila SQS `fiapx-processamento`, de onde o Processador consome `VideoProntoParaProcessar`. Escala o worker pelo tamanho | `fiapx-processamento` | Processamento | O status `NA_FILA`, que é do vídeo |
 | **DLQ** | Fila de mensagens mortas. Recebe a mensagem que passou do número máximo de reentregas sem sucesso. Cada fila tem a sua | `fiapx-<fila>-dlq` | Todos | O status `FALHOU`: a DLQ é técnica e não muda o status sozinha |
 | **Reprocessamento** | Pedido do dono para processar de novo um vídeo em `FALHOU`. Cria uma nova tentativa e devolve o vídeo para `NA_FILA` | `reprocessar`, `ReprocessamentoSolicitado` | Vídeos | Reentrega, que é automática |
-| **Reconciliação** | Job agendado no Vídeos que encerra os vídeos parados além do prazo: upload que não chegou vira `EXPIRADO`; processamento sem resultado vira `FALHOU` com `TEMPO_ESGOTADO` | `Reconciliacao` | Vídeos | Reprocessamento; reentrega |
+| **Reconciliação** | Job agendado no Vídeos (a cada 5 min) que encerra os vídeos parados além do prazo: upload que não chegou em 1 h vira `EXPIRADO`; vídeo em `NA_FILA` há 2 h ou em `PROCESSANDO` há 1 h vira `FALHOU` com `TEMPO_ESGOTADO` | `Reconciliacao` | Vídeos | Reprocessamento; reentrega |
 | **Expiração de upload** | O fim do prazo para o upload chegar. O vídeo vai para `EXPIRADO` | `UploadExpirado` | Vídeos | Expiração de arquivo; expiração da URL pré-assinada |
 | **Expiração de arquivo (retenção)** | A remoção do arquivo original e do pacote de frames **7 dias** depois, pelo lifecycle do S3. O status **não muda**; o download passa a responder 410 | `expiraEm`, `RetencaoExpirada` | Vídeos, Armazenamento | O status `EXPIRADO`, que é só da expiração de upload |
 | **Erro permanente** | Erro que se repete com o mesmo arquivo original: tentar de novo não adianta. O job publica a falha e apaga a mensagem, sem reentrega | `permanente: true` | Processamento, Vídeos | Erro transitório |
@@ -60,11 +60,11 @@ Regras decididas no discovery (detalhe em [requisitos](requisitos.md#2-regras-de
 | `FALHOU` | A tentativa atual terminou com erro ou passou do prazo. O dono recebe a notificação e pode pedir um reprocessamento | Sim, até um reprocessamento |
 | `EXPIRADO` | O upload não chegou dentro do prazo | Sim |
 
-A tabela de transições é feita na T1.08.
+A tabela de transições e a matriz estado × gatilho estão em [estados do vídeo](estados-do-video.md).
 
 ## 3. Códigos de erro
 
-A mensagem mostrada ao usuário para cada código é definida na T1.08.
+A mensagem mostrada ao usuário e a regra de reprocessamento de cada código estão em [estados do vídeo](estados-do-video.md#51-códigos-de-erro).
 
 | Código | Quando acontece | Tipo |
 |---|---|---|
@@ -73,6 +73,7 @@ A mensagem mostrada ao usuário para cada código é definida na T1.08.
 | `DURACAO_EXCEDIDA` | A duração passa de 5 min (RP03) | Permanente |
 | `SEM_FRAMES` | O ffmpeg terminou sem gerar nenhum frame | Permanente |
 | `TEMPO_ESGOTADO` | A reconciliação encerrou um vídeo que passou do prazo em `NA_FILA` ou `PROCESSANDO` | Tratado como transitório: o reprocessamento pode resolver |
+| `ARQUIVO_EXPIRADO` | O arquivo original não existe mais no S3 (retenção de 7 dias ou remoção) | Permanente |
 | `ERRO_INTERNO` | Falha de infraestrutura que esgotou as reentregas | Transitório |
 
 ## 4. Atores, comandos e agregados do event storming

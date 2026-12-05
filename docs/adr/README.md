@@ -43,7 +43,8 @@ Decisões de arquitetura transversais do FIAP X. As decisões específicas de um
 | ADR | Decisão | Status |
 |---|---|---|
 | [ADR-H-01](ADR-H-01-servicos-e-repositorios.md) | 3 serviços (Vídeos, Processador, Notificação) e 6 repositórios; Cognito e S3 comprados | Aceita |
-| ADR-H-02 a H-09 | Arquitetura: mensageria, upload, identidade, escala, bancos, cache, outbox, estados | A escrever (T1.16) |
+| ADR-H-02 a H-08 | Arquitetura: mensageria, upload, identidade, escala, bancos, cache, outbox | A escrever (T1.16) |
+| [ADR-H-09](ADR-H-09-estados-erros-e-reconciliacao.md) | Vídeos como fonte da verdade do status; transições idempotentes com `tentativa`; erros permanentes × transitórios; reconciliação 1 h / 2 h / 1 h | Proposta |
 | ADR-H-10 a H-16 | Plataforma: frontend, notificação, pipeline, observabilidade, tópicos, Java + ffmpeg, retenção | A escrever (T1.17) |
 
 ## RFCs
