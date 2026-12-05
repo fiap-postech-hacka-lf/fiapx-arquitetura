@@ -187,6 +187,7 @@ O Processador não guarda nada entre mensagens. O que seria estado está em outr
 - Na partida, o worker apaga o que sobrou em `/trabalho`: o `emptyDir` sobrevive ao reinício do contêiner (OOM) dentro do mesmo pod.
 - Pior caso: ≈ 2,3 GB por job (original + PNGs + zip), um job por pod ([requisitos](requisitos.md#2-regras-de-produto), QD-01).
 - O zip usa os PNGs sem recompressão ou com compressão mínima: o PNG quase não comprime. A F5 escolhe o nível.
+- A T5.04 prevê gerar o zip **em streaming** direto para o S3 (upload em partes), sem o `frames.zip` no disco. Com isso, o pior caso cai para ≈ 1,4 GB (original + PNGs). O dimensionamento acima vale para os dois jeitos.
 
 ## 5. S3
 

@@ -40,12 +40,26 @@ Decisões de arquitetura transversais do FIAP X. As decisões específicas de um
 
 ## Índice
 
-| ADR | Decisão | Status |
-|---|---|---|
-| [ADR-H-01](ADR-H-01-servicos-e-repositorios.md) | 3 serviços (Vídeos, Processador, Notificação) e 6 repositórios; Cognito e S3 comprados | Aceita |
-| ADR-H-02 a H-08 | Arquitetura: mensageria, upload, identidade, escala, bancos, cache, outbox | A escrever (T1.16) |
-| [ADR-H-09](ADR-H-09-estados-erros-e-reconciliacao.md) | Vídeos como fonte da verdade do status; transições idempotentes com `tentativa`; erros permanentes × transitórios; reconciliação 1 h / 2 h / 1 h | Proposta |
-| ADR-H-10 a H-16 | Plataforma: frontend, notificação, pipeline, observabilidade, tópicos, Java + ffmpeg, retenção | A escrever (T1.17) |
+Todas, exceto a H-01, ficam como **Proposta** até a fase da coluna "Validação" confirmar a decisão.
+
+| ADR | Decisão | Status | Validação |
+|---|---|---|---|
+| [ADR-H-01](ADR-H-01-servicos-e-repositorios.md) | 3 serviços (Vídeos, Processador, Notificação) e 6 repositórios; Cognito e S3 comprados | Aceita | F4–F6 (serviços no ar) |
+| [ADR-H-02](ADR-H-02-mensageria-sns-sqs.md) | Processamento assíncrono com SNS + SQS: tópico por produtor, fila e DLQ por consumidor, filtro por `type` | Proposta | F3 · F5 · F8 |
+| [ADR-H-03](ADR-H-03-upload-e-download-pre-assinados.md) | Upload e download direto no S3 por URL pré-assinada (≤ 15 min, tamanho assinado, chave com UUID) | Proposta | T3.09 · F4 |
+| [ADR-H-04](ADR-H-04-identidade-cognito.md) | Cognito + JWT authorizer nativo no lugar do Identity e do Lambda Authorizer da Fase 4; plano B documentado | Proposta | T3.05 · T3.08 · F4 |
+| [ADR-H-05](ADR-H-05-escala-do-worker-keda.md) | KEDA escala o Processador pela fila; 1 vídeo por pod; heartbeat de visibilidade | Proposta | T3.02 · T3.10 · F5 · F8 |
+| [ADR-H-06](ADR-H-06-banco-por-servico.md) | PostgreSQL no Vídeos, DynamoDB na Notificação, Processador sem banco | Proposta | F4 · F6 |
+| [ADR-H-07](ADR-H-07-sem-redis.md) | Sem Redis: lista por índice no PostgreSQL, sem cache | Proposta | F8 (RNF03) |
+| [ADR-H-08](ADR-H-08-outbox-e-idempotencia.md) | Outbox no Vídeos; Processador publica direto (QD-06); consumidores idempotentes | Proposta | F4 · F5 · F6 · F8 |
+| [ADR-H-09](ADR-H-09-estados-erros-e-reconciliacao.md) | Vídeos como fonte da verdade do status; transições idempotentes com `tentativa`; erros permanentes × transitórios; reconciliação 1 h / 2 h / 1 h; erros da API em `problem+json` | Proposta | F4 · F8 |
+| [ADR-H-10](ADR-H-10-frontend-react-nginx.md) | React + Vite + Mantine em nginx no EKS, na mesma origem da API | Proposta | F7 |
+| [ADR-H-11](ADR-H-11-notificacao-smtp-gmail.md) | E-mail pelo SMTP do Gmail atrás do `EnvioEmailPort`; Mailpit no local | Proposta | T3.11 · F6 |
+| [ADR-H-12](ADR-H-12-pipeline-padrao-e-ruleset.md) | Reusable workflows `@v1`, QG do SonarCloud bloqueante, ruleset com 0 aprovações | Proposta | F2 |
+| [ADR-H-13](ADR-H-13-observabilidade-datadog-otel.md) | Datadog + OpenTelemetry, trial na F9; plano B Prometheus + Grafana | Proposta | F9 |
+| [ADR-H-14](ADR-H-14-topicos-no-infra-e-ssm.md) | Tópicos SNS no `fiapx-infra`; fila e assinatura com o consumidor; parâmetros no SSM | Proposta | F3 |
+| [ADR-H-15](ADR-H-15-java-e-ffmpeg.md) | Processador em Java 21 chamando o binário do ffmpeg por `ProcessBuilder` | Proposta | T3.10 · F5 |
+| [ADR-H-16](ADR-H-16-retencao-por-lifecycle.md) | Retenção de 7 dias pelo lifecycle do S3; 410 pela data, sem mudar o status | Proposta | F4 |
 
 ## RFCs
 

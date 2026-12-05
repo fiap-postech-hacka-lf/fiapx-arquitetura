@@ -20,7 +20,7 @@
 
 Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMITE_EM_ANDAMENTO`…) estão no [OpenAPI](../contratos/videos.openapi.yaml) (T1.10), que aponta cada operação para o RF que atende (`x-requisito`), e na [linguagem ubíqua](linguagem-ubiqua.md#31-códigos-de-recusa-da-api). Os códigos de falha do processamento estão na [linguagem ubíqua](linguagem-ubiqua.md#3-códigos-de-erro).
 
-**RF01: Cadastro e login**
+#### RF01: Cadastro e login
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA01.3 | uma conta confirmada | o usuário entra com e-mail e senha corretos | recebe os tokens e vê "Meus vídeos" |
 | CA01.4 | uma requisição a `/api/*` sem token, com token expirado ou de outro emissor | ela chega ao API Gateway | a resposta é 401 e nenhum serviço é chamado |
 
-**RF02: Enviar vídeos**
+#### RF02: Enviar vídeos
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA02.6 | um usuário com 10 vídeos em andamento | ele solicita mais um upload | recebe 409 `LIMITE_EM_ANDAMENTO`; o pedido é aceito de novo quando um dos 10 chega a um estado final |
 | CA02.7 | uma URL de upload emitida para 120 MB | o navegador tenta enviar um arquivo de outro tamanho | o S3 recusa o envio, e o vídeo continua em `AGUARDANDO_UPLOAD` até expirar |
 
-**RF03: Extrair os frames**
+#### RF03: Extrair os frames
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA03.4 | um vídeo com 6 min de duração | o processamento começa | o vídeo vai para `FALHOU` com `DURACAO_EXCEDIDA`, sem extrair frames |
 | CA03.5 | um arquivo corrompido com extensão `.mp4` | o processamento começa | o vídeo vai para `FALHOU` com `VIDEO_INVALIDO`, e o detalhe técnico fica só no log |
 
-**RF04: Listar e consultar os próprios vídeos**
+#### RF04: Listar e consultar os próprios vídeos
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA04.3 | um vídeo em `FALHOU` | o dono pede o detalhe | vê o código de erro, a tentativa atual e o histórico de status |
 | CA04.4 | um usuário com 25 vídeos | ele lista com `tamanho=20` | recebe 20 itens na página 0 e o total = 25 |
 
-**RF05: Baixar o pacote de frames**
+#### RF05: Baixar o pacote de frames
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA05.2 | um vídeo em `PROCESSANDO` | o dono pede o download | recebe 409 |
 | CA05.3 | um vídeo `CONCLUIDO` há mais de 7 dias | o dono pede o download | recebe 410 (arquivo expirado), e o status continua `CONCLUIDO` |
 
-**RF06: E-mail de falha**
+#### RF06: E-mail de falha
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMI
 | CA06.2 | o mesmo `VideoFalhou` entregue 2 vezes | a Notificação trata as duas entregas | só 1 e-mail é enviado |
 | CA06.3 | um arquivo chamado `<b>x</b>.mp4` | o e-mail de falha é montado | o nome aparece escapado, como texto |
 
-**RF07: Reprocessar**
+#### RF07: Reprocessar
 
 | # | Dado | Quando | Então |
 |---|---|---|---|

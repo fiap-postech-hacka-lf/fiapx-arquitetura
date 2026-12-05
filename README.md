@@ -1,6 +1,6 @@
 # FIAP X: arquitetura do sistema de processamento de vídeos
 
-> **Rascunho (F1: discovery).** Este repositório é o ponto de entrada da entrega do Hackathon SOAT Fase 5. Ele guarda a documentação de arquitetura. O código fica nos repositórios listados no fim desta página.
+> **Discovery concluído (F1).** As ADRs H-02 a H-16 estão Propostas e são validadas nas fases seguintes. Este repositório é o ponto de entrada da entrega do Hackathon SOAT Fase 5. Ele guarda a documentação de arquitetura. O código fica nos repositórios listados no fim desta página.
 
 ## O que é o FIAP X
 
