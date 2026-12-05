@@ -65,16 +65,16 @@ Roda o lint do OpenAPI (Redocly, regras em [`redocly.yaml`](redocly.yaml)) e val
 
 ## Repositórios
 
-Organização `fiap-postech-hacka-lf` (os links entram na F2, quando os repositórios forem publicados).
+Organização [`fiap-postech-hacka-lf`](https://github.com/fiap-postech-hacka-lf).
 
 | Repositório | Conteúdo | Link |
 |---|---|---|
-| `fiapx-arquitetura` | Esta documentação | _F2_ |
-| `fiapx-infra` | Terraform do cluster, mensageria, Cognito, API Gateway; workflows reutilizáveis; ambiente local | _F2_ |
-| `fiapx-videos` | Serviço Vídeos (API, estado do vídeo, upload e download) | _F2_ |
-| `fiapx-processador` | Worker que extrai os frames com o ffmpeg e gera o zip | _F2_ |
-| `fiapx-notificacao` | Serviço que envia o e-mail de falha | _F2_ |
-| `fiapx-frontend` | Aplicação web (React) | _F2_ |
+| `fiapx-arquitetura` | Esta documentação | [fiapx-arquitetura](https://github.com/fiap-postech-hacka-lf/fiapx-arquitetura) |
+| `fiapx-infra` | Terraform do cluster, mensageria, Cognito, API Gateway; workflows reutilizáveis; ambiente local | [fiapx-infra](https://github.com/fiap-postech-hacka-lf/fiapx-infra) |
+| `fiapx-videos` | Serviço Vídeos (API, estado do vídeo, upload e download) | [fiapx-videos](https://github.com/fiap-postech-hacka-lf/fiapx-videos) |
+| `fiapx-processador` | Worker que extrai os frames com o ffmpeg e gera o zip | [fiapx-processador](https://github.com/fiap-postech-hacka-lf/fiapx-processador) |
+| `fiapx-notificacao` | Serviço que envia o e-mail de falha | [fiapx-notificacao](https://github.com/fiap-postech-hacka-lf/fiapx-notificacao) |
+| `fiapx-frontend` | Aplicação web (React) | [fiapx-frontend](https://github.com/fiap-postech-hacka-lf/fiapx-frontend) |
 
 > A lista de serviços e repositórios foi decidida na [ADR-H-01](docs/adr/ADR-H-01-servicos-e-repositorios.md).
 
