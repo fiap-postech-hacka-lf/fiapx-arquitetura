@@ -1,0 +1,15 @@
+# Editores e sistema operacional
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Ferramentas de validação (npx) e saídas locais
+node_modules/
+*.log
+*.mmd.svg
+/tmp/
+
+# Nada de segredo versionado
+.env
+.env.*

@@ -1,0 +1,6 @@
+# OpenAPI 3.1 do serviço Vídeos. A preencher na T1.10 (F1: discovery).
+openapi: 3.1.0
+info:
+  title: FIAP X - Vídeos
+  version: 0.0.0
+paths: {}
