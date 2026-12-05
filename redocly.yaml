@@ -1,0 +1,8 @@
+# Configuração do lint do OpenAPI: npx @redocly/cli lint docs/contratos/videos.openapi.yaml
+extends:
+  - recommended
+rules:
+  # Os exemplos alimentam o MSW do frontend (T7.08) e o Postman (T10.04): exemplo fora do schema é erro, não aviso.
+  no-invalid-media-type-examples: error
+  # Justificado: o servidor http://localhost:8080 é o docker-compose local (decisão #15 do plano), não um exemplo.
+  no-server-example.com: off

@@ -53,4 +53,4 @@ Em [`../rfc/`](../rfc/).
 
 | RFC | Tema | Status |
 |---|---|---|
-| [RFC-H-02](../rfc/RFC-H-02-catalogo-de-eventos.md) | Catálogo de eventos versionado | A escrever (T1.11) |
+| [RFC-H-02](../rfc/RFC-H-02-catalogo-de-eventos.md) | Catálogo de eventos versionado: envelope, 5 mensagens + `ObjectCreated`, tópico por produtor, fila por consumidor, sem e-mail no evento (QD-03), upload confirmado pelo S3 (QD-04) | Aprovada (v1) |

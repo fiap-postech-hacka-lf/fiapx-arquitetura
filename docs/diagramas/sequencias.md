@@ -3,7 +3,7 @@
 > **Pergunta que este documento responde:** como os serviços conversam no caminho feliz e nas falhas que mais importam.
 > **Base:** a A6 do plano, revisada com a [ADR-H-01](../adr/ADR-H-01-servicos-e-repositorios.md) (3 serviços), os [estados do vídeo](../discovery/estados-do-video.md) (T1.08) e os [requisitos](../discovery/requisitos.md).
 > **Convenções:** seta cheia (`->>`) é chamada síncrona; seta aberta (`-)`) é mensagem assíncrona. Os nomes seguem a [linguagem ubíqua](../discovery/linguagem-ubiqua.md) e as convenções de nomes da F1. Cada diagrama termina com **"O que garante"**.
-> **Pendências que podem mudar detalhes:** QD-03 (e-mail pelo Cognito) e QD-04 (confirmação do upload pelo `ObjectCreated`) são decididas na T1.11; os diagramas seguem a recomendação de cada uma.
+> **Decisões da T1.11 refletidas aqui:** QD-03 (a Notificação busca o e-mail no Cognito pelo `sub`) e QD-04 (o upload é confirmado pelo `ObjectCreated` do S3). As mensagens e os campos estão no [catálogo de eventos](../contratos/eventos.md); as rotas, no [OpenAPI](../contratos/videos.openapi.yaml).
 
 ## 1. Caminho feliz
 

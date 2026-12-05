@@ -20,7 +20,7 @@
 | **URL pré-assinada** | URL temporária, assinada pelo serviço, que permite **uma** operação (enviar o arquivo original ou baixar o pacote de frames) numa chave do S3, sem credencial AWS. Vale no máximo 15 min | `upload.url`, `url`, `expiraEm` | Vídeos, Armazenamento | Chave; link permanente |
 | **Frame** | Uma imagem PNG extraída do vídeo, numerada em sequência (`frame_0001.png`) | `qtdFrames` | Processamento | Fps do vídeo de origem |
 | **Taxa de extração (fps)** | Quantos frames são extraídos por segundo de vídeo. É fixa em **1** | `fps` | Processamento | A taxa de quadros do vídeo de origem (ex.: 30 fps) |
-| **Pacote de frames (zip)** | O arquivo zip com todos os frames de uma tentativa concluída, em `zips/{usuarioId}/{videoId}/frames.zip`. A chave não muda entre tentativas: uma nova tentativa sobrescreve o pacote | `chaveZip`, `tamanhoZip` | Processamento, Vídeos, Armazenamento | Arquivo original |
+| **Pacote de frames (zip)** | O arquivo zip com todos os frames de uma tentativa concluída, em `zips/{usuarioId}/{videoId}/frames.zip`. A chave não muda entre tentativas: uma nova tentativa sobrescreve o pacote | `chaveZip`, `tamanhoZipBytes` | Processamento, Vídeos, Armazenamento | Arquivo original |
 | **Processamento** | O trabalho de transformar um arquivo original em pacote de frames: baixar, analisar, extrair os frames, compactar e enviar o pacote ao S3 | `Processamento` | Processamento | Vídeo: o processamento não guarda estado; o estado é do vídeo |
 | **Análise do vídeo** | O passo do processamento em que o ffprobe lê o arquivo original, confere se é um vídeo válido e mede a duração | `VideoAnalisado` | Processamento | Validação na API, que só confere formato e tamanho declarados |
 | **Job de processamento** | **Uma** execução do processamento, num pod, para uma mensagem recebida. Uma tentativa pode ter vários jobs se a mensagem voltar à fila | — (nos logs, com o `receiveCount`) | Processamento | Tentativa |
@@ -75,6 +75,24 @@ A mensagem mostrada ao usuário e a regra de reprocessamento de cada código est
 | `TEMPO_ESGOTADO` | A reconciliação encerrou um vídeo que passou do prazo em `NA_FILA` ou `PROCESSANDO` | Tratado como transitório: o reprocessamento pode resolver |
 | `ARQUIVO_EXPIRADO` | O arquivo original não existe mais no S3 (retenção de 7 dias ou remoção) | Permanente |
 | `ERRO_INTERNO` | Falha de infraestrutura que esgotou as reentregas | Transitório |
+
+### 3.1 Códigos de recusa da API
+
+São outra lista: não são motivo de falha do vídeo, e sim a resposta da API a um pedido que não pode ser atendido (`codigo` do `application/problem+json`). O detalhe de cada um está no [OpenAPI](../contratos/videos.openapi.yaml).
+
+| Código | Quando |
+|---|---|
+| `REQUISICAO_INVALIDA` | Corpo ou parâmetro inválido (400) |
+| `NAO_AUTENTICADO` | Token ausente ou inválido, quando a recusa vem do serviço e não do API Gateway (401) |
+| `FORMATO_NAO_SUPORTADO` | Extensão fora da lista no pedido de upload (400). O mesmo código, com o mesmo significado, aparece como motivo de falha quando é o ffprobe que descobre |
+| `TAMANHO_EXCEDIDO` | Tamanho declarado acima de 500 MB (413) |
+| `LIMITE_EM_ANDAMENTO` | O usuário já tem 10 vídeos em andamento (409) |
+| `VIDEO_NAO_ENCONTRADO` | O vídeo não existe ou é de outro usuário (404) |
+| `ESTADO_INVALIDO` | A operação não vale no status atual (409) |
+| `REPROCESSAMENTO_NAO_PERMITIDO` | O código de erro do vídeo é uma violação de regra (409) |
+| `ARQUIVO_EXPIRADO` | O pacote de frames ou o arquivo original passou da retenção (410). Também é motivo de falha, quando o Processador não encontra o original |
+| `ARQUIVO_NAO_RECEBIDO` | Só no plano B da confirmação do upload: o arquivo ainda não está no S3 (409) |
+| `ERRO_INESPERADO` | Falha não tratada no serviço (500). Não confundir com `ERRO_INTERNO`, que é motivo de falha do vídeo |
 
 ## 4. Atores, comandos e agregados do event storming
 
@@ -136,3 +154,19 @@ A mensagem mostrada ao usuário e a regra de reprocessamento de cada código est
 | "erro" sem qualificação | erro permanente · erro transitório · código de erro | Cada um tem um tratamento diferente |
 | "usuário" como sinônimo de e-mail | usuário (`usuarioId`) | O identificador é o `sub` |
 | "upload" para o `POST /api/videos` | solicitar upload | O upload é o envio ao S3 |
+
+## 7. Termos técnicos usados nos diagramas e contratos
+
+| Termo | Significado no FIAP X |
+|---|---|
+| **Envelope** | O JSON comum a todas as mensagens nossas (`messageId`, `type`, `version`, `correlationId`…), com o `payload` do tipo dentro ([eventos](../contratos/eventos.md#3-envelope)) |
+| **`correlationId`** | O id da requisição que iniciou a tentativa atual do vídeo; acompanha todas as mensagens e logs da tentativa |
+| **Tópico** | Um tópico SNS do produtor: `fiapx-video-eventos` (Vídeos) ou `fiapx-processamento-eventos` (Processador) |
+| **Assinatura com filtro** | A ligação de um tópico com a fila de um consumidor, que só deixa passar os `type` que ele consome |
+| **Outbox** | A tabela do Vídeos onde o evento é gravado na mesma transação da mudança de status, antes de ser publicado (ADR-H-08) |
+| **Recebimento** | Uma entrega da mensagem pelo SQS a um consumidor (`receiveCount`). O registro de notificações guarda quantos houve (`recebimentos`) |
+| **API Gateway** | O HTTP API da AWS na frente de tudo: valida o JWT (JWT authorizer), aplica o throttling e encaminha ao cluster |
+| **NLB + Traefik** | O balanceador e o ingress que levam o tráfego do API Gateway aos pods |
+| **KEDA** | O autoscaler que muda o número de pods do Processador pela profundidade da fila |
+| **Mailpit** | Servidor SMTP falso do ambiente local, que captura os e-mails |
+| **LabRole** | O papel IAM único do AWS Academy, usado por todos os pods |

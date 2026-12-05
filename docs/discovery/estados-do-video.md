@@ -75,7 +75,7 @@ Regra geral para os 3 eventos de processamento: **um evento com `tentativa` dife
 | `FALHOU` | Cria outro vídeo | Ignora | Ignora + log | Ignora + log + métrica (tardio) | Ignora (duplicata) | — | **T9**, ou 409 / 410 pelas guardas | 409 |
 | `EXPIRADO` | Cria outro vídeo | Ignora + log (HS-13) | Ignora + log | Ignora + log | Ignora + log | — | 409 | 409 |
 
-Respostas da API para outro usuário: sempre **404**, antes de qualquer outra guarda (RF04, CA04.2). Os códigos de erro das respostas 409 e 410 ficam no OpenAPI (T1.10): `ESTADO_INVALIDO`, `REPROCESSAMENTO_NAO_PERMITIDO`, `LIMITE_EM_ANDAMENTO` e `ARQUIVO_EXPIRADO` (provisórios).
+Respostas da API para outro usuário: sempre **404**, antes de qualquer outra guarda (RF04, CA04.2). Os códigos de erro das respostas 409 e 410 (`ESTADO_INVALIDO`, `REPROCESSAMENTO_NAO_PERMITIDO`, `LIMITE_EM_ANDAMENTO` e `ARQUIVO_EXPIRADO`) estão no [OpenAPI](../contratos/videos.openapi.yaml) (T1.10).
 
 ### 4.1 Por que existe a `tentativa`
 

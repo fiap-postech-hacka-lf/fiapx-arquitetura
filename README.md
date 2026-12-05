@@ -45,7 +45,17 @@ docs/
   contratos/   # OpenAPI, catálogo de eventos, JSON Schemas e exemplos
   adr/         # decisões de arquitetura (ADR-H-NN)
   rfc/         # propostas maiores (RFC-H-NN)
+scripts/
+  validar-contratos.sh   # lint do OpenAPI e validação dos exemplos de mensagem
 ```
+
+## Validar os contratos
+
+```bash
+scripts/validar-contratos.sh
+```
+
+Roda o lint do OpenAPI (Redocly, regras em [`redocly.yaml`](redocly.yaml)) e valida os exemplos de mensagem contra os JSON Schemas, inclusive os exemplos que precisam ser recusados. Precisa de Node 20+.
 
 ## Convenções
 
@@ -66,7 +76,7 @@ Organização `fiap-postech-hacka-lf` (os links entram na F2, quando os reposit�
 | `fiapx-notificacao` | Serviço que envia o e-mail de falha | _F2_ |
 | `fiapx-frontend` | Aplicação web (React) | _F2_ |
 
-> A lista de serviços é uma hipótese até a [ADR-H-01](docs/adr/README.md) ser aceita.
+> A lista de serviços e repositórios foi decidida na [ADR-H-01](docs/adr/ADR-H-01-servicos-e-repositorios.md).
 
 ## Licença
 

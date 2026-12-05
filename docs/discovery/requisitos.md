@@ -18,7 +18,7 @@
 
 ### 1.1 Critérios de aceite
 
-Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMITE_EM_ANDAMENTO`…) são provisórios; a lista final fica no OpenAPI (T1.10). Os códigos de falha do processamento estão na [linguagem ubíqua](linguagem-ubiqua.md#3-códigos-de-erro).
+Os códigos de recusa da API (`FORMATO_NAO_SUPORTADO`, `TAMANHO_EXCEDIDO`, `LIMITE_EM_ANDAMENTO`…) estão no [OpenAPI](../contratos/videos.openapi.yaml) (T1.10), que aponta cada operação para o RF que atende (`x-requisito`), e na [linguagem ubíqua](linguagem-ubiqua.md#31-códigos-de-recusa-da-api). Os códigos de falha do processamento estão na [linguagem ubíqua](linguagem-ubiqua.md#3-códigos-de-erro).
 
 **RF01: Cadastro e login**
 
