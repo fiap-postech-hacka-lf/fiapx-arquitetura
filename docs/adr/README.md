@@ -3,6 +3,7 @@
 Decisões de arquitetura transversais do FIAP X. As decisões específicas de um serviço ficam no `docs/adr/` do próprio repositório do serviço.
 
 ## Formato
+
 - **Numeração:** `ADR-H-NN`, no arquivo `ADR-H-NN-titulo-curto.md`.
 - **Seções:** Status · Data · Escopo · Origem · Contexto · Decisão · Alternativas consideradas · Consequências.
 - **Tamanho:** na F1, no máximo 1 página. O detalhe entra na fase que implementa a decisão, como uma revisão da ADR.
@@ -12,6 +13,7 @@ Decisões de arquitetura transversais do FIAP X. As decisões específicas de um
   - **Substituída por ADR-H-XX:** a decisão mudou; a ADR antiga fica no repositório com o link para a nova.
 
 ## Template
+
 ```markdown
 # ADR-H-NN: <título>
 
@@ -43,6 +45,7 @@ Decisões de arquitetura transversais do FIAP X. As decisões específicas de um
 | | | |
 
 ## RFCs
+
 Em [`../rfc/`](../rfc/).
 
 | RFC | Tema | Status |

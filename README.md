@@ -3,9 +3,11 @@
 > **Rascunho (F1: discovery).** Este repositório é o ponto de entrada da entrega do Hackathon SOAT Fase 5. Ele guarda a documentação de arquitetura. O código fica nos repositórios listados no fim desta página.
 
 ## O que é o FIAP X
+
 A FIAP X apresentou aos investidores um protótipo que recebe um vídeo, extrai 1 frame por segundo com o ffmpeg e devolve as imagens num `.zip`. Os investidores querem uma versão em que o usuário envie vídeos e baixe esses zips.
 
 Esta versão reconstrói o protótipo com boas práticas de arquitetura:
+
 - **Usuários autenticados**, cada um vendo só os próprios vídeos.
 - **Vários vídeos processados ao mesmo tempo**, sem perder pedidos em picos.
 - **Processamento assíncrono por fila**: a API responde na hora e o trabalho pesado roda num worker que escala pela fila.
@@ -13,6 +15,7 @@ Esta versão reconstrói o protótipo com boas práticas de arquitetura:
 - **Qualidade e entrega contínua**: testes, cobertura, análise estática e deploy automatizado.
 
 ## Como ler esta documentação
+
 Sugestão de ordem: do problema para a solução.
 
 | # | Documento | O que responde |
@@ -27,13 +30,15 @@ Sugestão de ordem: do problema para a solução.
 | 8 | [ADRs](docs/adr/README.md) | Cada decisão de arquitetura, com alternativas e consequências |
 
 Para aprofundar:
+
 - **Comportamento:** [estados do vídeo](docs/discovery/estados-do-video.md) e [diagramas de sequência](docs/diagramas/sequencias.md).
 - **Contratos:** [OpenAPI do Vídeos](docs/contratos/videos.openapi.yaml), [catálogo de eventos](docs/contratos/eventos.md) e [RFC-H-02](docs/rfc/RFC-H-02-catalogo-de-eventos.md).
 - **Dados:** [modelo de dados e propriedade](docs/discovery/modelo-de-dados.md).
 - **Riscos e qualidade:** [threat model](docs/discovery/threat-model.md) e [estratégia de testes](docs/discovery/estrategia-de-testes.md).
 
 ## Estrutura
-```
+
+```text
 docs/
   discovery/   # entendimento do problema: projeto base, event storming, glossário, requisitos, estados, dados, ameaças, testes
   diagramas/   # C4 e sequências (Mermaid)
@@ -43,11 +48,13 @@ docs/
 ```
 
 ## Convenções
+
 - Documentação em pt-BR. Identificadores de domínio em português sem acento (`VideoProntoParaProcessar`, `NA_FILA`); JSON em camelCase.
 - Diagramas em Mermaid dentro dos `.md`. Linha cheia: chamada síncrona. Linha tracejada: mensagem assíncrona ou telemetria.
 - ADRs no formato descrito em [docs/adr/README.md](docs/adr/README.md).
 
 ## Repositórios
+
 Organização `fiap-postech-hacka-lf` (os links entram na F2, quando os repositórios forem publicados).
 
 | Repositório | Conteúdo | Link |
@@ -62,4 +69,5 @@ Organização `fiap-postech-hacka-lf` (os links entram na F2, quando os reposit�
 > A lista de serviços é uma hipótese até a [ADR-H-01](docs/adr/README.md) ser aceita.
 
 ## Licença
+
 [MIT](LICENSE).
