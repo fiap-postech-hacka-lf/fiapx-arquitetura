@@ -114,11 +114,11 @@ A regra completa está em [estados do vídeo](estados-do-video.md#51-códigos-de
 
 | ID | Requisito | Meta | Como medir | Fase em que é medido |
 |---|---|---|---|---|
-| RNF01 | Processamento concorrente | **≥ 4 vídeos** processando ao mesmo tempo no cluster de 3× t3.medium (o número final sai da PoC da T3.10) | Réplicas do worker no KEDA e logs com sobreposição de tempo | F5 (KEDA) · F8 (evidência) |
+| RNF01 | Processamento concorrente | **≥ 4 vídeos** processando ao mesmo tempo no cluster de 3× t3.medium (**N = 4** workers, dimensionado na [RFC-H-01](../rfc/RFC-H-01-capacidade-e-custo.md); demonstrado na F5 e na F8) | Réplicas do worker no KEDA e logs com sobreposição de tempo | F5 (KEDA) · F8 (evidência) |
 | RNF02 | Nenhuma requisição perdida em picos | 50 uploads em 1 min → **50 vídeos em estado final** (`CONCLUIDO` ou `FALHOU`), **0 perdidos** | k6 + `verificar-perdas.sh` | F8 |
 | RNF03 | API responsiva durante o pico | **p95 < 500 ms** em `POST /api/videos` e `GET /api/videos` | Thresholds do k6 | F8 |
 | RNF04 | Durabilidade | O pedido aceito fica no S3 + SQS (retenção de 14 dias) + RDS; **nenhum estado** em disco do pod que sobreviva ao job | Teste de caos (worker morto no meio; Vídeos reiniciado) | F8 |
-| RNF05 | Tempo de processamento | Vídeo de 1 min em 720p: **< 60 s**. Pior caso (5 min em 1080p): **< 5 min**. Os dois sem fila | Métrica `fiapx.processamento.duracao` | T3.10 (PoC) · F5 |
+| RNF05 | Tempo de processamento | Vídeo de 1 min em 720p: **< 60 s**. Pior caso (5 min em 1080p): **< 5 min**. Os dois sem fila. Medido na PoC, só a extração: **4,5 s** e **57 s** | Métrica `fiapx.processamento.duracao` | T3.10 (PoC) · F5 |
 | RNF06 | Tempo de notificação | E-mail enviado em **≤ 2 min** depois de `FALHOU` | Timestamps do log (`VideoFalhou` × `NotificacaoEnviada`) | F6 · F8 |
 | RNF07 | Segurança | Todas as rotas `/api/*` exigem JWT; URLs pré-assinadas ≤ 15 min; bucket privado; nenhum vídeo acessível por outro usuário; throttling e limite por usuário (RP09, RP10) | Smoke da borda (401), cenário BDD de isolamento (404), teste de 429 e [threat model](threat-model.md) | F3 · F4 |
 | RNF08 | Escalabilidade | Pods stateless; a API escala por HPA (CPU, 2–3 réplicas) e o worker por KEDA (profundidade da fila) | Manifestos + evidência de escala no teste de pico | F3 · F5 · F8 |

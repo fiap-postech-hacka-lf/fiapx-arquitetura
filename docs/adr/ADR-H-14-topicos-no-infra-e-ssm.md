@@ -1,7 +1,7 @@
 # ADR-H-14: Tópicos SNS no `fiapx-infra`, filas com o consumidor e parâmetros no SSM
 
-- **Status:** Proposta
-- **Data:** 2026-12-05 (F1, T1.17)
+- **Status:** Aceita
+- **Data:** 2026-12-05 (F1, T1.17). Revisões: 2026-12-06 (F3, aceita)
 - **Escopo:** `fiapx-infra` (stack `mensageria`) e o `infra/` de cada serviço
 - **Origem:** A5 do plano, ADR-F4-03 e ADR-F4-14 (adaptadas), [RFC-H-02](../rfc/RFC-H-02-catalogo-de-eventos.md) (D5)
 
@@ -28,4 +28,4 @@ Cada serviço tem o próprio Terraform (`infra/`) e o próprio state. Os serviç
 
 - **Positivas:** ordem de subida linear (infra → serviços em qualquer ordem); a regra "o consumidor é dono da assinatura" não tem exceção; trocar de conta não exige editar variável.
 - **Negativas e riscos:** adicionar um tipo de evento a um tópico novo exige um PR no `fiapx-infra`; os nomes dos parâmetros são um contrato entre repositórios e ficam documentados no [catálogo de eventos](../contratos/eventos.md#61-tópicos-sns).
-- **Validação:** subida do zero numa conta limpa pela ordem B3 (janela 1, F3); `verificar-orfaos.sh` vazio depois da destruição.
+- **Validação:** confirmada em 2026-12-06 em duas subidas do zero, na ordem cluster → mensageria → borda, a primeira numa conta nova, sem cópia manual de ARN e sem órfãos na destruição. A borda lê os parâmetros do cluster e da identidade pelo SSM. As filas e assinaturas dos consumidores entram com os serviços (F4–F6).
