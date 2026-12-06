@@ -41,7 +41,7 @@ A reconciliação é uma **rede de segurança**: os prazos ficam acima da vida m
 | `maxReceiveCount` da fila `fiapx-processamento` | 3 | — | Depois disso a mensagem vai para a DLQ (T1.11) |
 | Frequência da reconciliação | 5 min | — | Atraso máximo de 5 min além do prazo |
 
-Todos os valores são configuráveis (`fiapx.videos.reconciliacao.*` no Vídeos; `fiapx.processador.timeout-job` no Processador). A F3 recalibra com o tempo medido na T3.10. Para o vídeo de demonstração, os prazos podem ser reduzidos por configuração para mostrar o `TEMPO_ESGOTADO`.
+Todos os valores são configuráveis (`fiapx.videos.reconciliacao.*` no Vídeos; `fiapx.processador.timeout-job` no Processador). Na F3, os valores foram **mantidos** com os tempos medidos na T3.10 ([RFC-H-01](../rfc/RFC-H-01-capacidade-e-custo.md#requisitos)). Para o vídeo de demonstração, os prazos podem ser reduzidos por configuração para mostrar o `TEMPO_ESGOTADO`.
 
 ## 3. Transições
 

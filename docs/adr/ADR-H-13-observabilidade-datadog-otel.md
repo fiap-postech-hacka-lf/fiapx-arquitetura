@@ -14,7 +14,7 @@ O PRD pede monitoramento. O fluxo de um vídeo atravessa 3 serviços e 4 filas; 
 - **Coleta:** agente Java do OpenTelemetry injetado pelo operador (`Instrumentation`) → collector em DaemonSet → exporter do Datadog. Tags `env`, `service` e `version`.
 - **Traces através das filas:** o `traceparent` do envelope ([eventos](../contratos/eventos.md#3-envelope)) é restaurado na publicação pelo outbox, como na Fase 4.
 - **Logs JSON** com `correlationId`, `videoId`, `messageId` e `usuarioId` (nunca e-mail nem URL assinada).
-- **Métricas de negócio** (Micrometer): vídeos por status, `fiapx.processamento.duracao`, `fiapx.videos.resultado_tardio`, `dlq.depth{fila}`, e-mails enviados e atraso das mensagens.
+- **Métricas de negócio** (Micrometer): vídeos por status, `fiapx.processamento.duracao`, `fiapx.videos.resultado_tardio`, `fiapx.dlq.profundidade{fila}`, e-mails enviados e atraso das mensagens.
 - **Dashboard "Fluxo de vídeos" e monitores** (DLQ > 0, falhas > 0, fila acima do limiar por 10 min) **como código**, aplicados por script.
 - **Trial ativado no início da F9**, só se a gravação couber até ~12 dias depois. **Plano B:** Prometheus + Grafana.
 

@@ -1,6 +1,6 @@
 # FIAP X: arquitetura do sistema de processamento de vídeos
 
-> **Discovery concluído (F1).** As ADRs H-02 a H-16 estão Propostas e são validadas nas fases seguintes. Este repositório é o ponto de entrada da entrega do Hackathon SOAT Fase 5. Ele guarda a documentação de arquitetura. O código fica nos repositórios listados no fim desta página.
+> **Discovery concluído (F1).** As ADRs H-01 e H-14 estão Aceitas; as demais são validadas nas fases seguintes. Este repositório é o ponto de entrada da entrega do Hackathon SOAT Fase 5. Ele guarda a documentação de arquitetura. O código fica nos repositórios listados no fim desta página.
 
 ## O que é o FIAP X
 
@@ -33,6 +33,7 @@ Para aprofundar:
 
 - **Comportamento:** [estados do vídeo](docs/discovery/estados-do-video.md) e [diagramas de sequência](docs/diagramas/sequencias.md).
 - **Contratos:** [OpenAPI do Vídeos](docs/contratos/videos.openapi.yaml), [catálogo de eventos](docs/contratos/eventos.md) e [RFC-H-02](docs/rfc/RFC-H-02-catalogo-de-eventos.md).
+- **Capacidade e custo:** [RFC-H-01](docs/rfc/RFC-H-01-capacidade-e-custo.md).
 - **Dados:** [modelo de dados e propriedade](docs/discovery/modelo-de-dados.md).
 - **Riscos e qualidade:** [threat model](docs/discovery/threat-model.md) e [estratégia de testes](docs/discovery/estrategia-de-testes.md).
 
