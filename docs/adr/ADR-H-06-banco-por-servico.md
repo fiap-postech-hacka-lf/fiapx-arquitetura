@@ -1,7 +1,7 @@
 # ADR-H-06: Banco por serviço (PostgreSQL, DynamoDB e Processador sem banco)
 
 - **Status:** Proposta
-- **Data:** 2026-12-05 (F1, T1.16)
+- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-19 (F4, T4.16: revisada com o RDS real; continua Proposta até a F6)
 - **Escopo:** `fiapx-videos`, `fiapx-notificacao`, `fiapx-processador`
 - **Origem:** A2 do plano, [modelo de dados](../discovery/modelo-de-dados.md), [contextos](../discovery/contextos.md), ADR-F4-05
 
@@ -29,4 +29,4 @@ Cada contexto tem dados próprios, e nenhum serviço pode ler o banco de outro (
 
 - **Positivas:** um só RDS no ambiente (custo e tempo de subida); cada serviço com o armazenamento que cabe no seu acesso; o Processador fica stateless e escala livre.
 - **Negativas e riscos:** dois modelos de persistência para manter (SQL e DynamoDB); a Notificação depende do LocalStack DynamoDB nos testes.
-- **Validação:** migrações e testes de integração na F4; tabela e teste de duplicidade na F6; "script de criação do banco" do PRD em `docs/scripts-recursos.md` (F10).
+- **Validação:** **F4, feita:** na janela de 2026-12-19 o Flyway aplicou V1 e V2 num RDS PostgreSQL 17.9 `db.t3.micro` (banco `videos`, aceito pelo RDS: QF4-03; sem acesso público, criptografado), com 2 réplicas e o lock otimista. **Pendente:** tabela e teste de duplicidade na F6; "script de criação do banco" do PRD em `docs/scripts-recursos.md` (F10).

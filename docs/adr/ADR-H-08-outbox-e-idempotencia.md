@@ -1,7 +1,7 @@
 # ADR-H-08: Outbox no Vídeos, publicação direta no Processador e consumidores idempotentes
 
-- **Status:** Proposta
-- **Data:** 2026-12-05 (F1, T1.16)
+- **Status:** Aceita para o Vídeos (a parte do Processador e da Notificação é revalidada na F5 e na F6)
+- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-19 (F4, T4.16: aceita para o Vídeos)
 - **Escopo:** `fiapx-videos`, `fiapx-processador`, `fiapx-notificacao`
 - **Origem:** ADR-F4-04 (adaptada), pergunta QD-06, hot spot HS-04, [catálogo de eventos](../contratos/eventos.md#7-regras-do-produtor-e-do-consumidor)
 
@@ -32,4 +32,4 @@ Quando o Vídeos muda o status, ele precisa publicar um evento (`VideoProntoPara
 
 - **Positivas:** nenhum evento perdido nem inventado no Vídeos; o Processador continua stateless; duplicatas não têm efeito em nenhum consumidor (HS-04).
 - **Negativas e riscos:** o evento sai com até ~1 s de atraso (relay); a Notificação pode duplicar um e-mail se o pod morrer entre o envio e o registro (aceito); o Processador pode refazer um job inteiro se só a publicação falhar.
-- **Validação:** testes de integração do outbox e da duplicata em cada consumidor (F4, F5, F6); caos "Vídeos parado enquanto chegam resultados" (F8).
+- **Validação:** **Vídeos (F4, feito):** o `OutboxPublisherIT` e o `SnsSqsPublicadorIT` provam a publicação no SNS com os atributos `type` e `version`; o `ResultadosIT` cobre mensagem repetida (um efeito só), `Iniciado` atrasado, resultado tardio, `chaveZip` de outro vídeo e o lock otimista; na janela de 2026-12-19, `VideoProntoParaProcessar` e `VideoFalhou` chegaram à fila observadora pelo outbox, sem e-mail. **Pendente:** Processador (F5), Notificação (F6) e o caos "Vídeos parado enquanto chegam resultados" (F8).

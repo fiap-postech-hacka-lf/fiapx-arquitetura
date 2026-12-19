@@ -92,7 +92,7 @@ Os tipos e limites exatos estão nos schemas. A coluna "Origem" diz de onde o pr
 | Campo | Origem (no Processador) | Uso no Vídeos |
 |---|---|---|
 | `videoId`, `tentativa` | Mensagem recebida | Guarda da tentativa (T4) |
-| `chaveZip` | Montada pelo Processador (dono do prefixo `zips/`) | `videos.chave_zip`; base da URL de download |
+| `chaveZip` | Montada pelo Processador (dono do prefixo `zips/`), sempre `zips/{usuarioId}/{videoId}/frames.zip` | `videos.chave_zip`; base da URL de download. **O Vídeos confere** que é a chave do próprio vídeo: se não for, a mensagem não é aplicada, volta pela fila e vai para a DLQ |
 | `qtdFrames` | PNGs gerados | `videos.qtd_frames`; aparece na lista |
 | `duracaoSegundos` | ffprobe | `videos.duracao_segundos`; aparece no detalhe |
 | `tamanhoZipBytes` | Tamanho do zip enviado e conferido com `HeadObject` | `videos.tamanho_zip_bytes`; aparece no detalhe |

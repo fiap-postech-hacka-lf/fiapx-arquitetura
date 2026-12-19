@@ -44,7 +44,7 @@ create table mensagem_processada (
 ```
 
 ```sql
--- V2__videos.sql (preliminar; a T4.02 finaliza)
+-- V2__videos.sql (final: o do fiapx-videos, T4.02, aplicado no RDS real na F4; só muda a caixa das palavras-chave)
 create table videos (
     id                uuid         primary key,
     usuario_id        varchar(64)  not null,          -- sub do Cognito (dono)
@@ -98,7 +98,7 @@ create table historico_status_video (
 create index ix_historico_video on historico_status_video (video_id, id);
 ```
 
-**O que mudou em relação ao DDL do detalhamento da F1:**
+**Na F4 (T4.02) o DDL não mudou:** o `V2__videos.sql` do `fiapx-videos` tem as mesmas colunas, restrições e índices acima, e o Flyway o aplicou no PostgreSQL 17.9 do RDS na janela de 2026-12-19. O que já divergia do detalhamento da F1:
 
 - `duracao_segundos` e `tamanho_zip_bytes`: vêm do `ProcessamentoConcluido` e aparecem no detalhe do vídeo.
 - `correlation_id` no vídeo e no histórico: liga todas as mensagens de uma tentativa ([eventos](../contratos/eventos.md#3-envelope), RFC-H-02 D2) e responde "quem pediu" no threat model (repúdio).
