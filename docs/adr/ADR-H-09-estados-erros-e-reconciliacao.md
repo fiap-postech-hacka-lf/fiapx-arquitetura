@@ -1,7 +1,7 @@
 # ADR-H-09: Máquina de estados do vídeo, erros e reconciliação
 
-- **Status:** Proposta
-- **Data:** 2026-12-05 (F1, T1.08). Revisões: 2026-12-05 (T1.16: erros da API em `problem+json`)
+- **Status:** Aceita
+- **Data:** 2026-12-05 (F1, T1.08). Revisões: 2026-12-05 (T1.16: erros da API em `problem+json`); 2026-12-19 (F4, T4.16: aceita)
 - **Escopo:** transversal (implementada no `fiapx-videos` e no `fiapx-processador`)
 - **Origem:** A4 do plano, hot spots HS-03, HS-05 e HS-09 a HS-14, perguntas QD-07 e HS-10
 
@@ -33,4 +33,4 @@ O processamento é assíncrono e passa por S3, SNS e SQS, que entregam **pelo me
 
 - **Positivas:** status previsível e testável por tabela; nenhum vídeo fica parado; o usuário é avisado de toda falha, inclusive a silenciosa (pod morto na última entrega).
 - **Negativas e riscos:** no pior caso (pod morto na 3ª entrega ou mensagem envenenada), o aviso chega em até ~1 h. Um resultado tardio depois de `TEMPO_ESGOTADO` é descartado (o usuário reprocessa). Prazos dependem do tempo real de processamento.
-- **Validação:** testes unitários da matriz estado × gatilho e BDD dos critérios CA07 (F4); teste de caos "worker morto no meio" (F8); prazos recalibrados com a T3.10 (F3).
+- **Validação (F4, feita):** `MatrizDeEstadosTest` com uma linha por célula da matriz estado × gatilho; BDD com os 8 cenários; `ReconciliacaoIT`, inclusive `duasReplicasMudamCadaVideoUmaVez` (o `UPDATE` condicional não duplica o efeito); códigos de erro conferidos contra o OpenAPI (`ContratoApiTest`). Na janela de 2026-12-19, com o prazo de upload reduzido a 3 min, um vídeo sem PUT virou `EXPIRADO` em 3 min 43 s (motivo `UploadExpirado`), e o usuário 02 recebeu 404 no vídeo do 01. **Pendente:** teste de caos "worker morto no meio" e o `TEMPO_ESGOTADO` na janela (F8).

@@ -1,7 +1,7 @@
 # ADR-H-04: Cognito e JWT authorizer no lugar do modelo da Fase 4
 
-- **Status:** Proposta
-- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-06 (F3, T3.05 e T3.08)
+- **Status:** Aceita
+- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-06 (F3, T3.05 e T3.08); 2026-12-19 (F4, T4.16: aceita com o Resource Server real)
 - **Escopo:** `fiapx-infra` (identidade e borda), `fiapx-videos`, `fiapx-notificacao`, `fiapx-frontend`
 - **Origem:** decisão #4 do plano, [subdomínios](../discovery/subdominios.md), pergunta QD-03
 
@@ -30,8 +30,8 @@ O PRD exige acesso protegido por usuário e senha. Na Fase 4, a identidade era c
 
 - **Positivas:** nenhuma linha de código de senha ou token; a borda recusa o token inválido sem chamar o cluster; o pool persistente mantém os usuários entre janelas; menos um serviço que na Fase 4.
 - **Negativas e riscos:** dependência do Academy permitir o Cognito e o `AdminGetUser` com a LabRole; o LocalStack Community não tem Cognito, então o ambiente local usa tokens de teste e um adapter local na Notificação; tokens no `localStorage` (TM-22).
-- **Aceitos:** o trecho API Gateway → NLB é **HTTP**, e o NLB responde a quem chamar direto, sem passar pela borda (como na ADR-F4-06). A mitigação é a validação do token no próprio serviço.
-- **Validação:** PoC T3.05 e smoke da borda **concluídos**; faltam os testes do Resource Server com o serviço real (F4).
+- **Aceitos:** o trecho API Gateway → NLB é **HTTP**, e o NLB responde a quem chamar direto, sem passar pela borda (como na ADR-F4-06). A mitigação é a validação do token no próprio serviço, **provada na F4**: o NLB direto, sem token, responde 401 do Vídeos.
+- **Validação:** PoC T3.05, smoke da borda e **Resource Server do Vídeos na janela da F4** (abaixo). O plano B (modelo da Fase 4) não foi necessário.
 
 ## Resultados (2026-12-06)
 
@@ -42,3 +42,13 @@ O PRD exige acesso protegido por usuário e senha. Na Fase 4, a identidade era c
 | `AdminGetUser` de dentro de um pod (LabRole) | usuário `CONFIRMED` retornado |
 | Login e JWKS com a sessão do Lab encerrada | continuam respondendo |
 | Borda: sem token ou outra chave · ID token · access token | 401 · 403 · 200 |
+
+## Resultados da janela da F4 (2026-12-19)
+
+| Verificação | Resultado |
+|---|---|
+| `POST /api/videos` sem token, pela borda | 401 |
+| `GET /api/videos` direto no NLB, sem token | **401 do Vídeos** em `problem+json`: o risco aceito da F3 passa a ser mitigado |
+| ID token na borda | 403 (escopo ausente), no `smoke-borda.sh` |
+| Access token do usuário 01 | 201; o `usuarioId` é o `sub`; o usuário 02 não vê o vídeo do 01 (404 nos 4 casos do DoD) |
+| Testes do serviço (`SegurancaIT`) | ID token, `client_id` fora da lista, outro emissor, token expirado, assinatura de outra chave e texto que não é JWT: todos 401 em `problem+json` |

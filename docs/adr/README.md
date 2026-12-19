@@ -46,13 +46,13 @@ As ADRs ficam como **Proposta** até a fase da coluna "Validação" confirmar a 
 |---|---|---|---|
 | [ADR-H-01](ADR-H-01-servicos-e-repositorios.md) | 3 serviços (Vídeos, Processador, Notificação) e 6 repositórios; Cognito e S3 comprados | Aceita | F4–F6 (serviços no ar) |
 | [ADR-H-02](ADR-H-02-mensageria-sns-sqs.md) | Processamento assíncrono com SNS + SQS: tópico por produtor, fila e DLQ por consumidor, filtro por `type` | Proposta | F3 · F5 · F8 |
-| [ADR-H-03](ADR-H-03-upload-e-download-pre-assinados.md) | Upload e download direto no S3 por URL pré-assinada (PUT, ≤ 15 min, tamanho e `If-None-Match` assinados, chave com UUID) | Proposta | T3.09 · F4 |
-| [ADR-H-04](ADR-H-04-identidade-cognito.md) | Cognito + JWT authorizer nativo no lugar do Identity e do Lambda Authorizer da Fase 4; plano B documentado | Proposta | T3.05 · T3.08 · F4 |
+| [ADR-H-03](ADR-H-03-upload-e-download-pre-assinados.md) | Upload e download direto no S3 por URL pré-assinada (PUT, ≤ 15 min, tamanho e `If-None-Match` assinados, chave com UUID) | Aceita | T3.09 · F4 |
+| [ADR-H-04](ADR-H-04-identidade-cognito.md) | Cognito + JWT authorizer nativo no lugar do Identity e do Lambda Authorizer da Fase 4; plano B documentado | Aceita | T3.05 · T3.08 · F4 |
 | [ADR-H-05](ADR-H-05-escala-do-worker-keda.md) | KEDA escala o Processador pela fila; 1 vídeo por pod; heartbeat de visibilidade | Proposta | T3.02 · T3.10 · F5 · F8 |
 | [ADR-H-06](ADR-H-06-banco-por-servico.md) | PostgreSQL no Vídeos, DynamoDB na Notificação, Processador sem banco | Proposta | F4 · F6 |
 | [ADR-H-07](ADR-H-07-sem-redis.md) | Sem Redis: lista por índice no PostgreSQL, sem cache | Proposta | F8 (RNF03) |
-| [ADR-H-08](ADR-H-08-outbox-e-idempotencia.md) | Outbox no Vídeos; Processador publica direto (QD-06); consumidores idempotentes | Proposta | F4 · F5 · F6 · F8 |
-| [ADR-H-09](ADR-H-09-estados-erros-e-reconciliacao.md) | Vídeos como fonte da verdade do status; transições idempotentes com `tentativa`; erros permanentes × transitórios; reconciliação 1 h / 2 h / 1 h; erros da API em `problem+json` | Proposta | F4 · F8 |
+| [ADR-H-08](ADR-H-08-outbox-e-idempotencia.md) | Outbox no Vídeos; Processador publica direto (QD-06); consumidores idempotentes | Aceita (Vídeos) | F4 · F5 · F6 · F8 |
+| [ADR-H-09](ADR-H-09-estados-erros-e-reconciliacao.md) | Vídeos como fonte da verdade do status; transições idempotentes com `tentativa`; erros permanentes × transitórios; reconciliação 1 h / 2 h / 1 h; erros da API em `problem+json` | Aceita | F4 · F8 |
 | [ADR-H-10](ADR-H-10-frontend-react-nginx.md) | React + Vite + Mantine em nginx no EKS, na mesma origem da API | Proposta | F7 |
 | [ADR-H-11](ADR-H-11-notificacao-smtp-gmail.md) | E-mail pelo SMTP do Gmail atrás do `EnvioEmailPort`; Mailpit no local | Proposta | T3.11 · F6 |
 | [ADR-H-12](ADR-H-12-pipeline-padrao-e-ruleset.md) | Reusable workflows `@v1`, QG do SonarCloud bloqueante, ruleset com 0 aprovações | Proposta | F2 |
