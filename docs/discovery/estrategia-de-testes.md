@@ -85,10 +85,10 @@ Os vídeos de teste são **gerados** pelo ffmpeg a partir de fontes sintéticas 
 |---|---|---|---|
 | `valido-3s.mp4` | `ffmpeg -f lavfi -i testsrc=duration=3:size=320x240:rate=10 -pix_fmt yuv420p` | < 100 KB | `CONCLUIDO`, 3 frames (± 1) |
 | `corrompido.mp4` | Os primeiros 2 KB de `valido-3s.mp4` | 2 KB | `VIDEO_INVALIDO` |
-| `sem-frames.mp4` | Contêiner com faixa de vídeo e nenhum quadro decodificável; a receita exata é confirmada na F5 | < 10 KB | `SEM_FRAMES` |
+| `sem-frames.mp4` | `valido-3s.mp4` com os bytes do `mdat` zerados (o `moov` fica íntegro). **Não há receita estável para `SEM_FRAMES`**: nos ffmpeg 4.4, 6.1 e 8.1 todas as variações testadas (mdat zerado ou truncado, `stsz` zerado, trilha vazia, NAL sem fatia) terminam com código ≠ 0 | < 100 KB | `VIDEO_INVALIDO` (o `SEM_FRAMES`, ffmpeg com saída 0 e nenhum PNG, é coberto no teste do adapter com um ffmpeg falso) |
 | `longo-6min.mp4` | `testsrc` de 6 min em 160×120 a 1 fps | < 1 MB | `DURACAO_EXCEDIDA` sem extrair frames |
 | `4k-2s.mp4` | `testsrc` de 2 s em 3840×2160 | < 2 MB | Frames em 1920×1080 (CA03.2) |
-| `playlist-disfarcada.mp4` | Texto de uma playlist m3u8 apontando para um endereço local, salvo com extensão `.mp4` | < 1 KB | `FORMATO_NAO_SUPORTADO`, sem conexão de rede (TM-08) |
+| `playlist-disfarcada.mp4` | Texto de uma playlist m3u8 apontando para um endereço local, salvo com extensão `.mp4` | < 1 KB | `VIDEO_INVALIDO`, sem conexão de rede (TM-08). O ffprobe sai com 1 sem informar o formato nas 3 versões (o 4.4 reconhece o HLS e é barrado pela `-protocol_whitelist file`; o 6.1 e o 8.1 nem o reconhecem com a extensão `.mp4`). O teste abre um `ServerSocket` no endereço da playlist e confere que ninguém conectou |
 
 O teste de carga (F8) usa vídeos pequenos (alguns segundos) gerados da mesma forma: o objetivo é provar a fila, não o ffmpeg.
 

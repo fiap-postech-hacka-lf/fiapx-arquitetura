@@ -1,7 +1,7 @@
 # ADR-H-08: Outbox no Vídeos, publicação direta no Processador e consumidores idempotentes
 
-- **Status:** Aceita para o Vídeos (a parte do Processador e da Notificação é revalidada na F5 e na F6)
-- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-19 (F4, T4.16: aceita para o Vídeos)
+- **Status:** Aceita para o Vídeos e para o Processador (a parte da Notificação é revalidada na F6)
+- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-19 (F4, T4.16: aceita para o Vídeos; F5, T5.11: aceita para o Processador)
 - **Escopo:** `fiapx-videos`, `fiapx-processador`, `fiapx-notificacao`
 - **Origem:** ADR-F4-04 (adaptada), pergunta QD-06, hot spot HS-04, [catálogo de eventos](../contratos/eventos.md#7-regras-do-produtor-e-do-consumidor)
 
@@ -32,4 +32,4 @@ Quando o Vídeos muda o status, ele precisa publicar um evento (`VideoProntoPara
 
 - **Positivas:** nenhum evento perdido nem inventado no Vídeos; o Processador continua stateless; duplicatas não têm efeito em nenhum consumidor (HS-04).
 - **Negativas e riscos:** o evento sai com até ~1 s de atraso (relay); a Notificação pode duplicar um e-mail se o pod morrer entre o envio e o registro (aceito); o Processador pode refazer um job inteiro se só a publicação falhar.
-- **Validação:** **Vídeos (F4, feito):** o `OutboxPublisherIT` e o `SnsSqsPublicadorIT` provam a publicação no SNS com os atributos `type` e `version`; o `ResultadosIT` cobre mensagem repetida (um efeito só), `Iniciado` atrasado, resultado tardio, `chaveZip` de outro vídeo e o lock otimista; na janela de 2026-12-19, `VideoProntoParaProcessar` e `VideoFalhou` chegaram à fila observadora pelo outbox, sem e-mail. **Pendente:** Processador (F5), Notificação (F6) e o caos "Vídeos parado enquanto chegam resultados" (F8).
+- **Validação:** **Vídeos (F4, feito):** o `OutboxPublisherIT` e o `SnsSqsPublicadorIT` provam a publicação no SNS com os atributos `type` e `version`; o `ResultadosIT` cobre mensagem repetida (um efeito só), `Iniciado` atrasado, resultado tardio, `chaveZip` de outro vídeo e o lock otimista; na janela de 2026-12-19, `VideoProntoParaProcessar` e `VideoFalhou` chegaram à fila observadora pelo outbox, sem e-mail. **Processador (F5, feito):** `ProcessamentoConcluido` e `ProcessamentoFalhou` são publicados antes de a mensagem ser apagada (os testes do caso de uso cobrem a falha de publicação como transitória: a mensagem não é apagada); o último recebimento publica `ERRO_INTERNO` com `permanente: false`; refazer o job dá o mesmo zip na mesma chave `zips/{usuarioId}/{videoId}/frames.zip`; `ProcessamentoIniciado` sai em todo recebimento e uma falha ao publicá-lo só gera log. Na janela de 2026-12-19, o reprocessamento do vídeo corrompido (tentativa 2) deixou o histórico da tentativa 1 intacto. **Pendente:** Notificação (F6) e o caos "Vídeos parado enquanto chegam resultados" (F8).
