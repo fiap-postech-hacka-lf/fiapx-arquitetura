@@ -64,7 +64,7 @@ A compressão `DEFLATED` reduziu o zip em só 1 a 2% e gastou até 11 s a mais: 
 **Limites da medição:**
 
 - Os frames sintéticos ficaram com cerca de 0,9 MB, abaixo dos 3 MB estimados na QD-01. O disco medido **não é o pior caso**, e o limite segue a estimativa de 2,3 GB.
-- A memória da JVM do Processador não foi medida.
+- A memória da JVM do Processador não foi medida na F3. **Medida na F5:** ver "Medido na janela da F5" abaixo.
 - Os tempos não incluem baixar o original nem enviar o zip.
 - O teste foi curto e não mostra o efeito de esgotar os créditos de CPU do `t3.medium`.
 
@@ -87,8 +87,8 @@ Os valores dos 3 últimos são estimativas, revisadas na fase de cada serviço.
 
 | Requisito | Resultado |
 |---|---|
-| RNF01 (≥ 4 em paralelo) | **N = 4**, por dimensionamento. A execução simultânea dos 4 é demonstrada na F5 e na F8 |
-| RNF05 (1 min 720p < 60 s; 5 min 1080p < 5 min) | Extração em 4,5 s e 57 s (119 s com o nó dividido). Falta somar download e upload (F5) |
+| RNF01 (≥ 4 em paralelo) | **N = 4**, por dimensionamento. **Medido na F5:** o KEDA levou o Processador a 4 réplicas sem nenhum pod `Pending`; 3 vídeos de 1 min em 1080p enviados juntos terminaram em ~15 s, em 2 pods, com intervalos sobrepostos. A demonstração com os 4 sob carga contínua fica para a F8 |
+| RNF05 (1 min 720p < 60 s; 5 min 1080p < 5 min) | Extração em 4,5 s e 57 s (119 s com o nó dividido). **Medido de ponta a ponta na F5** (de `PROCESSANDO` a `CONCLUIDO`, com download e upload): 7,6 s para 1 min em 720p e 80,4 s para 5 min em 1080p |
 | Prazos da reconciliação (QD-07) | **Mantidos** (1 h / 2 h / 1 h e timeout do job de 10 min). No pico de 50 vídeos do pior caso, 4 workers drenam a fila em cerca de 25 min |
 
 ## Custo
@@ -129,12 +129,27 @@ O custo **medido** pela diferença de saldo ainda não está disponível: o pain
 | Zip `DEFLATED` | Ganho de 1 a 2% com mais tempo de CPU |
 | Ambiente ligado de forma contínua | Cerca de US$ 7 por dia, e o crédito acabaria antes da entrega |
 
+## Medido na janela da F5 (2026-12-19)
+
+Processador real no EKS (3 × t3.medium), imagem Alpine com o ffmpeg 8.1.4, pelo fluxo completo da API (POST, PUT, processamento, download). O tempo é o do histórico do vídeo, de `PROCESSANDO` a `CONCLUIDO`.
+
+| Cenário | Resultado |
+|---|---|
+| 1 min em 720p | 7,6 s (60 frames, zip de 25 MB); RNF05: meta de 60 s |
+| 3 × 1 min em 1080p enviados juntos | 14,5 a 15,3 s cada, em 2 pods |
+| 5 min em 1080p | 80,4 s (300 frames, zip de 299 MB); RNF05: meta de 5 min. Mais lento que os 56,6 s só de extração da PoC, porque inclui o download, o zip e o upload |
+| 8 × 1 min em 1080p de uma vez | HPA de 1 a 4 réplicas em ~88 s; os 8 `CONCLUIDO` em 93 s desde o primeiro PUT; volta a 1 réplica em 274 s |
+| Memória e CPU do pod (pico com 4 réplicas) | 334 Mi (limite 1536 Mi) e 1774m (limite 2); sem `OOMKilled`, `Evicted` nem reinício |
+| Ffmpeg 8.1 contra a PoC (QF5-06) | Não houve medida isolada do ffmpeg: os tempos de ponta a ponta ficaram bem abaixo das metas, e o 1 min em 1080p (~15 s com 3 jobs juntos) é compatível com os 10,2 s da PoC mais download, zip e upload |
+
+**Ocupação por nó** (`kubectl describe nodes`, depois do scale-down, com 1 réplica do Processador): requests de CPU de 23% a 54% e de memória de 6% a 44% por nó. O pico com 4 réplicas não foi capturado nos requests, mas nenhum pod ficou `Pending`.
+
 ## Riscos e pontos abertos
 
 | Risco | Mitigação | Onde se resolve |
 |---|---|---|
-| Traefik sem requests disputando CPU com 4 workers no máximo | Definir requests no chart (100m ainda mantém os 4 workers) | F4 ou F5 |
-| Disco real maior que o medido | Limite de 4Gi; zip em streaming | F5 (T5.04) |
-| Memória da JVM + ffmpeg acima de 1536Mi | Medir com o serviço real | F5 |
+| Traefik sem requests disputando CPU com 4 workers no máximo | Definir requests no chart (100m ainda mantém os 4 workers) | **Feito na F5** (`fiapx-infra` #20: 100m / 64Mi, sem limite de CPU) |
+| Disco real maior que o medido | Limite de 4Gi; zip em streaming | **Feito na F5:** o zip do pior caso (5 min em 1080p) tem 299 MB e é gravado em partes de 8 MiB, sem passar pelo disco; sem `Evicted` na janela |
+| Memória da JVM + ffmpeg acima de 1536Mi | Medir com o serviço real | **Feito na F5** (QF5-04): pico de **334 Mi** com 4 réplicas em 1080p; `MaxRAMPercentage=40` mantido |
 | Notificação escalando até 3 réplicas junto com o coletor | A garantia cairia para 3 workers: manter 1 réplica | F6 |
 | Créditos de CPU no teste de pico | Modo `unlimited` do T3 (padrão); medir | F8 |

@@ -111,10 +111,11 @@ Sem ela, um resultado atrasado da tentativa 1 mudaria o estado da tentativa 2. E
 |---|---|---|---|
 | Sucesso | `ProcessamentoConcluido` (depois de enviar e validar o zip) | Apaga | T4 |
 | Erro permanente | `ProcessamentoFalhou` (`permanente: true`) | Apaga: tentar de novo não adianta | T5 |
-| Erro transitório, recebimento 1 ou 2 | Nada | **Não apaga**: volta depois da visibilidade (o worker pode encurtá-la para 30 s; decidido na F5) | Continua em `PROCESSANDO` |
-| Erro transitório no recebimento 3 (`receiveCount` = `maxReceiveCount`) (HS-09) | `ProcessamentoFalhou` (`ERRO_INTERNO`, `permanente: false`) | **Não apaga**: no próximo recebimento o SQS a move para a DLQ, o que dispara o alerta de DLQ > 0 e guarda a mensagem para diagnóstico | T5: o usuário é avisado sem esperar a reconciliação |
+| Erro transitório, recebimento 1 ou 2 | Nada | **Não apaga**: o Processador a devolve com **visibilidade de 30 s** (decidido e implementado na F5); os 3 recebimentos acontecem em ~2 min em vez de ~15 min | Continua em `PROCESSANDO` |
+| Erro transitório no recebimento 3 (`receiveCount` = `maxReceiveCount`) (HS-09) | `ProcessamentoFalhou` (`ERRO_INTERNO`, `permanente: false`) | **Não apaga**: o Processador a devolve com **visibilidade 0**, e no próximo recebimento o SQS a move para a DLQ, o que dispara o alerta de DLQ > 0 e guarda a mensagem para diagnóstico | T5: o usuário é avisado sem esperar a reconciliação |
 | Pod morto (OOM, eviction) em qualquer recebimento | Nada | Volta depois da visibilidade (≤ 5 min); depois do 3º, vai para a DLQ **sem evento** | Reconciliação (T7) em até 1 h + 5 min |
 | Timeout do job (10 min) | Trata como erro transitório | Como as linhas acima | — |
+| SIGTERM (scale-down do KEDA, rollout) com o job rodando | Conforme o resultado do job, se ele terminar em até **9 min** (`encerramento.espera`; F5) | O consumidor para de buscar mensagens e espera o job; se estourar, mata o ffmpeg e devolve a mensagem com visibilidade 0. Nenhum recebimento é gasto num scale-down | Sem efeito (medido na J-F5: um job de 5 min terminou e o pod saiu 78 s depois) |
 | Falha ao publicar `ProcessamentoIniciado` | Registra em log e continua (o evento é informativo) | — | O `Concluido` leva de `NA_FILA` direto a `CONCLUIDO` (T4) |
 | Falha ao publicar `Concluido` ou `Falhou` | Trata como erro transitório | Não apaga; o zip vai para a mesma chave na próxima entrega | — |
 

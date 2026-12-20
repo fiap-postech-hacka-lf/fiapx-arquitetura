@@ -79,7 +79,7 @@ Os tipos e limites exatos estão nos schemas. A coluna "Origem" diz de onde o pr
 | `usuarioId` | `videos.usuario_id` (`sub`) | Só para montar `zips/{usuarioId}/{videoId}/frames.zip`. Valor opaco, com padrão que impede `/` e `..` |
 | `tentativa` | `videos.tentativa` | Devolvida em todos os eventos de resultado |
 | `chaveVideo` | `videos.chave_video` | `GetObject` do arquivo original |
-| `formato` | `videos.formato` | Comparado com o contêiner que o ffprobe encontrar |
+| `formato` | `videos.formato` | Comparado com o contêiner que o ffprobe encontrar. **Divergência não é erro** (um `.mkv` renomeado para `.mp4`): se o `format_name` está entre os 5 contêineres aceitos, o job segue, com um log WARN e a métrica `fiapx.processamento.formato_divergente`. Só um `format_name` fora da lista dá `FORMATO_NAO_SUPORTADO` |
 | `tamanhoBytes` | `videos.tamanho_bytes` (tamanho real, do `ObjectCreated`) | Confere o espaço em disco antes de baixar |
 | `fps` | Constante `1` (RP04) | Taxa de extração. Existe para evoluir o core sem criar um v2 |
 

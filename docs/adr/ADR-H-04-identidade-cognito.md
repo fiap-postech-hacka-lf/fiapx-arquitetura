@@ -1,7 +1,7 @@
 # ADR-H-04: Cognito e JWT authorizer no lugar do modelo da Fase 4
 
 - **Status:** Aceita
-- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-06 (F3, T3.05 e T3.08); 2026-12-19 (F4, T4.16: aceita com o Resource Server real)
+- **Data:** 2026-12-05 (F1, T1.16). Revisões: 2026-12-06 (F3, T3.05 e T3.08); 2026-12-19 (F4, T4.16: aceita com o Resource Server real; F5, T5.11: nota sobre o Processador)
 - **Escopo:** `fiapx-infra` (identidade e borda), `fiapx-videos`, `fiapx-notificacao`, `fiapx-frontend`
 - **Origem:** decisão #4 do plano, [subdomínios](../discovery/subdominios.md), pergunta QD-03
 
@@ -52,3 +52,7 @@ O PRD exige acesso protegido por usuário e senha. Na Fase 4, a identidade era c
 | ID token na borda | 403 (escopo ausente), no `smoke-borda.sh` |
 | Access token do usuário 01 | 201; o `usuarioId` é o `sub`; o usuário 02 não vê o vídeo do 01 (404 nos 4 casos do DoD) |
 | Testes do serviço (`SegurancaIT`) | ID token, `client_id` fora da lista, outro emissor, token expirado, assinatura de outra chave e texto que não é JWT: todos 401 em `problem+json` |
+
+## Nota da F5: o Processador não expõe API
+
+O `fiapx-processador` é um worker: não tem Resource Server do Cognito, nem `IngressRoute`, nem springdoc. O actuator (probes de liveness e readiness) só é alcançável **dentro do cluster** (o smoke do CD usa `port-forward` no `svc`). O Processador não fala com o Cognito, e por isso o `app_config` dele não tem nenhum `COGNITO_*`.
